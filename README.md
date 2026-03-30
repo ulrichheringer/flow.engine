@@ -240,3 +240,18 @@ Run the test suite with:
 ```
 
 The current tests cover workflow execution, invalid contexts, guard rejection, hook behavior, builder output, and duplicate transition validation.
+
+## Release Notes
+
+For local signing and Maven Central publication, the build accepts either:
+
+- `signingKey`: the armored private key content
+- `signingKeyFile`: a path to the armored private key file
+
+Along with:
+
+- `signingPassword`
+- `centralUsername`
+- `centralPassword`
+
+Using `signingKeyFile` is usually the simplest local setup because it avoids newline escaping in `gradle.properties`.

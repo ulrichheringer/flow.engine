@@ -5,6 +5,8 @@ plugins {
     signing
 }
 
+import java.io.File
+
 group = "lat.heringer"
 version = "0.1.0"
 description = "A type-safe Kotlin workflow engine based on enum states and actions."
@@ -91,12 +93,20 @@ signing {
     val signingKey = providers.gradleProperty("signingKey")
         .orNull
         ?: System.getenv("ORG_GRADLE_PROJECT_signingKey")
+    val signingKeyFile = providers.gradleProperty("signingKeyFile")
+        .orNull
+        ?: System.getenv("ORG_GRADLE_PROJECT_signingKeyFile")
     val signingPassword = providers.gradleProperty("signingPassword")
         .orNull
         ?: System.getenv("ORG_GRADLE_PROJECT_signingPassword")
+    val signingKeyValue = when {
+        !signingKey.isNullOrBlank() -> signingKey
+        !signingKeyFile.isNullOrBlank() -> File(signingKeyFile).readText(Charsets.UTF_8)
+        else -> null
+    }
 
-    if (!signingKey.isNullOrBlank()) {
-        useInMemoryPgpKeys(signingKey, signingPassword)
+    if (!signingKeyValue.isNullOrBlank()) {
+        useInMemoryPgpKeys(signingKeyValue, signingPassword)
         sign(publishing.publications)
     }
 }
