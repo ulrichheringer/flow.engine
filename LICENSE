@@ -1,0 +1,41 @@
+Copyright (c) 2026 Pedro Heringer
+All rights reserved.
+
+This repository and all source code, documentation, binaries, package artifacts,
+designs, and related materials made available in or through this project are the
+exclusive intellectual property of Pedro Heringer.
+
+No license or other right is granted by default through access to this
+repository, through possession of any copy of the materials, or through
+publication of the project on GitHub Packages or any other registry.
+
+Except with prior written authorization from Pedro Heringer, no person or
+entity may:
+
+1. use the software or any portion of it;
+2. copy, reproduce, or store the software except as strictly necessary to view
+   the repository where access is technically permitted;
+3. modify, adapt, translate, reverse engineer, decompile, disassemble, or
+   create derivative works;
+4. distribute, sublicense, publish, sell, lease, lend, transfer, or otherwise
+   make the software available to any third party;
+5. remove, alter, obscure, or misrepresent any copyright, authorship, or
+   ownership notice;
+6. claim authorship, ownership, or any intellectual property right in the
+   software or any substantial portion of it.
+
+Any permission to use this software must be granted separately in writing by
+Pedro Heringer and may be subject to additional conditions, scope limitations,
+fees, suspension terms, or termination terms stated in that separate written
+authorization or agreement.
+
+All copyright, moral rights, authorship rights, trademark rights, and any other
+intellectual property rights not expressly granted in a separate written
+agreement are reserved by Pedro Heringer.
+
+This software is provided on an "AS IS" basis, without warranties or conditions
+of any kind, express or implied, to the maximum extent permitted by law.
+
+For licensing requests or permissions, contact:
+Pedro Heringer
+heringer.dev@icloud.com
