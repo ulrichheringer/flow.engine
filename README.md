@@ -213,13 +213,23 @@ The library currently enforces:
 
 ## Installation
 
-After publication, consumers can add the package using coordinates:
+After publication to Maven Central, consumers can add the package with:
 
 ```kotlin
-implementation("dev.heringer:flow.engine:<version>")
+implementation("lat.heringer:flow.engine:<version>")
 ```
 
-If the package is hosted on GitHub Packages, the consuming project must also configure the GitHub Packages Maven repository with valid credentials.
+Using Gradle:
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("lat.heringer:flow.engine:<version>")
+}
+```
 
 ## Testing
 

@@ -2,10 +2,11 @@ plugins {
     `java-library`
     kotlin("jvm") version "2.3.10"
     `maven-publish`
+    signing
 }
 
-group = "dev.heringer"
-version = "1.0-SNAPSHOT"
+group = "lat.heringer"
+version = "0.1.0"
 description = "A type-safe Kotlin workflow engine based on enum states and actions."
 
 repositories {
@@ -22,6 +23,7 @@ kotlin {
 
 java {
     withSourcesJar()
+    withJavadocJar()
 }
 
 publishing {
@@ -33,50 +35,69 @@ publishing {
             pom {
                 name.set("flow.engine")
                 description.set(project.description)
+                url.set("https://github.com/ulrichheringer/flow.engine")
 
                 licenses {
                     license {
-                        name.set("Proprietary")
-                        comments.set("No rights are granted except by prior written authorization from Pedro Heringer.")
+                        name.set("Apache License, Version 2.0")
+                        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
                         distribution.set("repo")
                     }
                 }
 
                 developers {
                     developer {
+                        id.set("ulrichheringer")
                         name.set("Pedro Heringer")
                         email.set("heringer.dev@icloud.com")
                     }
+                }
+
+                scm {
+                    url.set("https://github.com/ulrichheringer/flow.engine")
+                    connection.set("scm:git:https://github.com/ulrichheringer/flow.engine.git")
+                    developerConnection.set("scm:git:https://github.com/ulrichheringer/flow.engine.git")
                 }
             }
         }
     }
 
     repositories {
-        val githubPackagesOwner = providers.gradleProperty("githubPackagesOwner")
+        val centralSnapshotsUrl = providers.gradleProperty("centralSnapshotsUrl")
             .orNull
-            ?: System.getenv("GITHUB_REPOSITORY_OWNER")
-        val githubPackagesRepo = providers.gradleProperty("githubPackagesRepo")
-            .orNull
-            ?: System.getenv("GITHUB_REPOSITORY")?.substringAfter('/')
+            ?: System.getenv("CENTRAL_SNAPSHOTS_URL")
 
-        if (!githubPackagesOwner.isNullOrBlank() && !githubPackagesRepo.isNullOrBlank()) {
+        if (!centralSnapshotsUrl.isNullOrBlank()) {
             maven {
-                name = "GitHubPackages"
-                url = uri("https://maven.pkg.github.com/$githubPackagesOwner/$githubPackagesRepo")
+                name = "CentralSnapshots"
+                url = uri(centralSnapshotsUrl)
 
                 credentials {
-                    username = providers.gradleProperty("gpr.user")
+                    username = providers.gradleProperty("centralUsername")
                         .orNull
-                        ?: System.getenv("GITHUB_ACTOR")
+                        ?: System.getenv("CENTRAL_USERNAME")
                         ?: ""
-                    password = providers.gradleProperty("gpr.key")
+                    password = providers.gradleProperty("centralPassword")
                         .orNull
-                        ?: System.getenv("GITHUB_TOKEN")
+                        ?: System.getenv("CENTRAL_PASSWORD")
                         ?: ""
                 }
             }
         }
+    }
+}
+
+signing {
+    val signingKey = providers.gradleProperty("signingKey")
+        .orNull
+        ?: System.getenv("ORG_GRADLE_PROJECT_signingKey")
+    val signingPassword = providers.gradleProperty("signingPassword")
+        .orNull
+        ?: System.getenv("ORG_GRADLE_PROJECT_signingPassword")
+
+    if (!signingKey.isNullOrBlank()) {
+        useInMemoryPgpKeys(signingKey, signingPassword)
+        sign(publishing.publications)
     }
 }
 
