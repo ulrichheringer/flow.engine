@@ -243,10 +243,11 @@ The current tests cover workflow execution, invalid contexts, guard rejection, h
 
 ## Release Notes
 
-For local signing and Maven Central publication, the build accepts either:
+For Maven Central publication, configure these values in `~/.gradle/gradle.properties`:
 
 - `signingKey`: the armored private key content
 - `signingKeyFile`: a path to the armored private key file
+- `signingPublicKeyFile`: optional path to the armored public key file
 
 Along with:
 
@@ -255,3 +256,22 @@ Along with:
 - `centralPassword`
 
 Using `signingKeyFile` is usually the simplest local setup because it avoids newline escaping in `gradle.properties`.
+
+Example:
+
+```properties
+centralUsername=<central-portal-token-user>
+centralPassword=<central-portal-token-password>
+signingKeyFile=/Users/heringer/.keys/flow-engine-private.asc
+signingPublicKeyFile=/Users/heringer/.keys/flow-engine-public.asc
+signingPassword=<pgp-passphrase>
+```
+
+Release flow:
+
+```bash
+./gradlew jreleaserConfig
+./gradlew releaseToMavenCentral
+```
+
+`publish` stages artifacts in `build/staging-deploy`, and `jreleaserDeploy` uploads them to Maven Central through the Central Publisher Portal.

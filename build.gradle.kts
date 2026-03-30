@@ -2,7 +2,7 @@ plugins {
     `java-library`
     kotlin("jvm") version "2.3.10"
     `maven-publish`
-    signing
+    id("org.jreleaser") version "1.23.0"
 }
 
 import java.io.File
@@ -10,6 +10,7 @@ import java.io.File
 group = "lat.heringer"
 version = "0.1.0"
 description = "A type-safe Kotlin workflow engine based on enum states and actions."
+val projectGroup = group.toString()
 
 repositories {
     mavenCentral()
@@ -65,50 +66,92 @@ publishing {
     }
 
     repositories {
-        val centralSnapshotsUrl = providers.gradleProperty("centralSnapshotsUrl")
-            .orNull
-            ?: System.getenv("CENTRAL_SNAPSHOTS_URL")
+        maven {
+            name = "staging"
+            url = layout.buildDirectory.dir("staging-deploy").get().asFile.toURI()
+        }
+    }
+}
 
-        if (!centralSnapshotsUrl.isNullOrBlank()) {
-            maven {
-                name = "CentralSnapshots"
-                url = uri(centralSnapshotsUrl)
+jreleaser {
+    release {
+        github {
+            skipTag = true
+            skipRelease = true
+            overwrite = false
+            token = providers.gradleProperty("githubToken")
+                .orNull
+                ?: System.getenv("JRELEASER_GITHUB_TOKEN")
+                ?: "noop"
+        }
+    }
 
-                credentials {
+    signing {
+        active = org.jreleaser.model.Active.ALWAYS
+
+        pgp {
+            active = org.jreleaser.model.Active.ALWAYS
+            armored = true
+            verify = false
+            passphrase = providers.gradleProperty("signingPassword")
+                .orNull
+                ?: System.getenv("ORG_GRADLE_PROJECT_signingPassword")
+            val signingPublicKeyFile = providers.gradleProperty("signingPublicKeyFile")
+                .orNull
+                ?: System.getenv("ORG_GRADLE_PROJECT_signingPublicKeyFile")
+
+            val signingKeyFile = providers.gradleProperty("signingKeyFile")
+                .orNull
+                ?: System.getenv("ORG_GRADLE_PROJECT_signingKeyFile")
+
+            if (!signingKeyFile.isNullOrBlank()) {
+                mode = org.jreleaser.model.Signing.Mode.FILE
+                secretKey = signingKeyFile
+                if (!signingPublicKeyFile.isNullOrBlank()) {
+                    publicKey = signingPublicKeyFile
+                }
+            } else {
+                val signingKey = providers.gradleProperty("signingKey")
+                    .orNull
+                    ?: System.getenv("ORG_GRADLE_PROJECT_signingKey")
+
+                if (!signingKey.isNullOrBlank()) {
+                    mode = org.jreleaser.model.Signing.Mode.MEMORY
+                    secretKey = signingKey
+                }
+            }
+        }
+    }
+
+    deploy {
+        maven {
+            mavenCentral {
+                create("sonatype") {
+                    active = org.jreleaser.model.Active.RELEASE
+                    url = "https://central.sonatype.com/api/v1/publisher"
+                    namespace = projectGroup
+                    stagingRepository("build/staging-deploy")
+
                     username = providers.gradleProperty("centralUsername")
                         .orNull
                         ?: System.getenv("CENTRAL_USERNAME")
-                        ?: ""
                     password = providers.gradleProperty("centralPassword")
                         .orNull
                         ?: System.getenv("CENTRAL_PASSWORD")
-                        ?: ""
                 }
             }
         }
     }
 }
 
-signing {
-    val signingKey = providers.gradleProperty("signingKey")
-        .orNull
-        ?: System.getenv("ORG_GRADLE_PROJECT_signingKey")
-    val signingKeyFile = providers.gradleProperty("signingKeyFile")
-        .orNull
-        ?: System.getenv("ORG_GRADLE_PROJECT_signingKeyFile")
-    val signingPassword = providers.gradleProperty("signingPassword")
-        .orNull
-        ?: System.getenv("ORG_GRADLE_PROJECT_signingPassword")
-    val signingKeyValue = when {
-        !signingKey.isNullOrBlank() -> signingKey
-        !signingKeyFile.isNullOrBlank() -> File(signingKeyFile).readText(Charsets.UTF_8)
-        else -> null
-    }
+tasks.named("jreleaserDeploy") {
+    dependsOn("publishAllPublicationsToStagingRepository")
+}
 
-    if (!signingKeyValue.isNullOrBlank()) {
-        useInMemoryPgpKeys(signingKeyValue, signingPassword)
-        sign(publishing.publications)
-    }
+tasks.register("releaseToMavenCentral") {
+    group = "release"
+    description = "Stages artifacts locally and deploys them to Maven Central via JReleaser."
+    dependsOn("clean", "jreleaserDeploy")
 }
 
 tasks.test {
