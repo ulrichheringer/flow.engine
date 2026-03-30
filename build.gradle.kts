@@ -28,10 +28,26 @@ publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             from(components["java"])
+            artifactId = "flow.engine"
 
             pom {
                 name.set("flow.engine")
                 description.set(project.description)
+
+                licenses {
+                    license {
+                        name.set("Proprietary")
+                        comments.set("No rights are granted except by prior written authorization from Pedro Heringer.")
+                        distribution.set("repo")
+                    }
+                }
+
+                developers {
+                    developer {
+                        name.set("Pedro Heringer")
+                        email.set("heringer.dev@icloud.com")
+                    }
+                }
             }
         }
     }
